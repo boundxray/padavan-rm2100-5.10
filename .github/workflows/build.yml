@@ -39,7 +39,6 @@ jobs:
           sh dl_toolchain.sh
           sudo ln -sfn /opt/rt-n56u/toolchain-mipsel/toolchain-4.4.x /toolchain-4.4.x
 
-      
       - name: Build RM2100 (5.10.276) firmware with AdGuardHome
         run: |
           sudo apt-get update && sudo apt-get install -y upx-ucl curl tar jq
@@ -62,6 +61,8 @@ jobs:
           fakeroot ./build_firmware RM2100
           ls -lh images/RM2100_*.trx
           sha256sum images/RM2100_*.trx | tee images/SHA256SUMS.txt
+
+      - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
           name: padavan-rm2100-5.10-firmware
