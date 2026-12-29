@@ -36,6 +36,11 @@ jobs:
         run: |
           cd /opt/rt-n56u/trunk/tools/mksquashfs_xz/xz-5.2.4
           find . -type f -exec touch {} +
+      - name: Fix xz autotools paths
+        run: |
+          cd /opt/rt-n56u/trunk/tools/mksquashfs_xz/xz-5.2.4
+          sed -i 's#/workspace/padavan-4.4/trunk#/opt/rt-n56u/trunk#g' Makefile
+          find . -type f -exec touch {} +    
       - name: Build RM2100 (5.10.276) firmware
         run: |
           cd /opt/rt-n56u/trunk
