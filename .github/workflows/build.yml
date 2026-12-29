@@ -39,32 +39,29 @@ jobs:
           sh dl_toolchain.sh
           sudo ln -sfn /opt/rt-n56u/toolchain-mipsel/toolchain-4.4.x /toolchain-4.4.x
 
-      - name: Build RM2100 (5.10.276) firmware
+      
+      - name: Build RM2100 (5.10.276) firmware with AdGuardHome
         run: |
-          cd /opt/rt-n56u/trunk
-          chmod +x ./build_firmware ./clear_tree_simple || true
-           run: |
-           sudo apt-get update && sudo apt-get install -y upx-ucl curl tar jq
-           AGH_URL=$(curl -sL https://api.github.com/repos/AdguardTeam/AdGuardHome/releases/latest | jq -r '.assets[] | select(.name | contains("linux_mipsle_softfloat.tar.gz")) | .browser_download_url' | head -n1)
+          sudo apt-get update && sudo apt-get install -y upx-ucl curl tar jq
+          upx --version
+          AGH_URL=$(curl -sL https://api.github.com/repos/AdguardTeam/AdGuardHome/releases/latest | jq -r '.assets[] | select(.name | contains("linux_mipsle_softfloat.tar.gz")) | .browser_download_url' | head -n1)
           echo "Downloading from: $AGH_URL"
           if [ -z "$AGH_URL" ] || [ "$AGH_URL" = "null" ]; then
-          echo "Failed to resolve AdGuardHome download URL"
-          exit 1
+            echo "Failed to resolve AdGuardHome download URL"
+            exit 1
           fi
           curl -fSL "$AGH_URL" -o /tmp/agh.tar.gz
           tar -zxf /tmp/agh.tar.gz -C /tmp --strip-components=2 ./AdGuardHome/AdGuardHome
           upx --best --lzma /tmp/AdGuardHome
-          mkdir -p trunk/user/www/n56u_ribbon_fixed
-          cp /tmp/AdGuardHome trunk/user/www/n56u_ribbon_fixed/AdGuardHome
-          chmod +x trunk/user/www/n56u_ribbon_fixed/AdGuardHome
+          ls -lh /tmp/AdGuardHome
+          mkdir -p /opt/rt-n56u/trunk/user/www/n56u_ribbon_fixed
+          cp /tmp/AdGuardHome /opt/rt-n56u/trunk/user/www/n56u_ribbon_fixed/AdGuardHome
+          chmod +x /opt/rt-n56u/trunk/user/www/n56u_ribbon_fixed/AdGuardHome
           cd /opt/rt-n56u/trunk
+          chmod +x ./build_firmware ./clear_tree_simple || true
           fakeroot ./build_firmware RM2100
           ls -lh images/RM2100_*.trx
           sha256sum images/RM2100_*.trx | tee images/SHA256SUMS.txt
-          fakeroot ./build_firmware RM2100
-          ls -lh images/RM2100_*.trx
-          sha256sum images/RM2100_*.trx | tee images/SHA256SUMS.txt
-      - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
           name: padavan-rm2100-5.10-firmware
