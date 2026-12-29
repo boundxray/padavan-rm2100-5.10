@@ -40,14 +40,14 @@ jobs:
         run: |
           cd /opt/rt-n56u/trunk/tools/mksquashfs_xz/xz-5.2.4
 
-          # 清理旧的生成文件，避免旧路径和时间戳干扰
+          # 清理旧的生成文件
           make distclean || true
-          rm -f config.status config.log config.cache Makefile config.h
+          rm -f config.status config.log config.cache Makefile config.h aclocal.m4
 
-          # 重新生成 autotools 文件
-          ./autogen.sh
+          # 用 sh 执行，避免权限问题
+          sh ./autogen.sh
 
-          # 按 mksquashfs_xz/Makefile 的参数配置
+          # 重新配置
           ./configure \
             --disable-shared \
             --disable-werror \
@@ -57,8 +57,9 @@ jobs:
             --disable-lzmainfo \
             CFLAGS="-std=c99"
 
-          # 防止 Make 再次尝试重新生成 configure/config.status
+          # 防止 Make 再次重建 autotools 文件
           find . -type f -exec touch {} +
+          touch ../config_xz_done
       - name: Build RM2100 (5.10.276) firmware
         run: |
           cd /opt/rt-n56u/trunk
