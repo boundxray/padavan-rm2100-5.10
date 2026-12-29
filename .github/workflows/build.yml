@@ -58,6 +58,10 @@ jobs:
           chmod +x /opt/rt-n56u/trunk/user/www/n56u_ribbon_fixed/AdGuardHome
           cd /opt/rt-n56u/trunk
           chmod +x ./build_firmware ./clear_tree_simple || true
+          cd /opt/rt-n56u/trunk
+          pwd
+          ls configs/templates/RM2100.config configs/boards/RM2100/ 2>&1 || true
+          fakeroot ./build_firmware RM2100
           fakeroot ./build_firmware RM2100
           ls -lh images/RM2100_*.trx
           sha256sum images/RM2100_*.trx | tee images/SHA256SUMS.txt
