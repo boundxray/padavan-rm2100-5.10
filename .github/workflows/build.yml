@@ -32,6 +32,10 @@ jobs:
           chmod +x dl_toolchain.sh
           sh dl_toolchain.sh
           sudo ln -sfn /opt/rt-n56u/toolchain-mipsel/toolchain-4.4.x /toolchain-4.4.x
+          - name: Fix xz autotools timestamps
+          run: |
+          cd /opt/rt-n56u/trunk/tools/mksquashfs_xz/xz-5.2.4
+          find . -type f -exec touch {} +
       - name: Build RM2100 (5.10.276) firmware
         run: |
           cd /opt/rt-n56u/trunk
