@@ -36,11 +36,29 @@ jobs:
         run: |
           cd /opt/rt-n56u/trunk/tools/mksquashfs_xz/xz-5.2.4
           find . -type f -exec touch {} +
-      - name: Fix xz autotools paths
+      - name: Reconfigure xz-5.2.4
         run: |
           cd /opt/rt-n56u/trunk/tools/mksquashfs_xz/xz-5.2.4
-          sed -i 's#/workspace/padavan-4.4/trunk#/opt/rt-n56u/trunk#g' Makefile
-          find . -type f -exec touch {} +    
+
+          # 清理旧的生成文件，避免旧路径和时间戳干扰
+          make distclean || true
+          rm -f config.status config.log config.cache Makefile config.h
+
+          # 重新生成 autotools 文件
+          ./autogen.sh
+
+          # 按 mksquashfs_xz/Makefile 的参数配置
+          ./configure \
+            --disable-shared \
+            --disable-werror \
+            --disable-xz \
+            --disable-xzdec \
+            --disable-lzmadec \
+            --disable-lzmainfo \
+            CFLAGS="-std=c99"
+
+          # 防止 Make 再次尝试重新生成 configure/config.status
+          find . -type f -exec touch {} +
       - name: Build RM2100 (5.10.276) firmware
         run: |
           cd /opt/rt-n56u/trunk
