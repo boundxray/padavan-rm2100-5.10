@@ -46,13 +46,15 @@ jobs:
           yaml
       - name: Integrate UPX-compressed AdGuardHome into firmware
         run: |
-          sudo apt-get update && sudo apt-get install -y upx-ucl curl tar
-          curl -sL "https://github.com" -o /tmp/agh.tar.gz
+          sudo apt-get update && sudo apt-get install -y upx-ucl curl tar jq
+          AGH_URL=$(curl -s https://github.com | jq -r '.assets[] | select(.name | contains("linux_mipsle_softfloat.tar.gz")) | .browser_download_url')
+          echo "Downloading from: $AGH_URL"
+          curl -fSL "$AGH_URL" -o /tmp/agh.tar.gz
           tar -zxf /tmp/agh.tar.gz -C /tmp --strip-components=2 ./AdGuardHome/AdGuardHome
           upx --best --lzma /tmp/AdGuardHome
-          mkdir -p /opt/rt-n56u/trunk/romfs/usr/bin
-          cp /tmp/AdGuardHome /opt/rt-n56u/trunk/romfs/usr/bin/AdGuardHome
-          chmod +x /opt/rt-n56u/trunk/romfs/usr/bin/AdGuardHome
+          mkdir -p trunk/user/www/n56u_ribbon_fixed
+          cp /tmp/AdGuardHome trunk/user/www/n56u_ribbon_fixed/AdGuardHome
+          chmod +x trunk/user/www/n56u_ribbon_fixed/AdGuardHome
           fakeroot ./build_firmware RM2100
           ls -lh images/RM2100_*.trx
           sha256sum images/RM2100_*.trx | tee images/SHA256SUMS.txt
