@@ -59,6 +59,11 @@ jobs:
           cd /opt/rt-n56u/trunk
           chmod +x ./build_firmware ./clear_tree_simple || true
           cd /opt/rt-n56u/trunk
+          cd /opt/rt-n56u/trunk
+          echo "PWD=$(pwd)"
+          echo "REALPATH=$(readlink -f .)"
+          ls -la configs/templates/ | grep -i rm2100 || echo "NO RM2100 template"
+          ls -la configs/boards/ | grep -i rm2100 || echo "NO RM2100 board dir"
           fakeroot ./build_firmware_modify RM2100
           ls -lh images/RM2100_*.trx
           sha256sum images/RM2100_*.trx | tee images/SHA256SUMS.txt
