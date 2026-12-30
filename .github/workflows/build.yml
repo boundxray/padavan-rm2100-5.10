@@ -80,6 +80,8 @@ jobs:
           sudo ln -sfn "$AUTOHEADER_BIN" /usr/local/bin/autoheader-2.69
 
           cd /opt/rt-n56u/trunk/user/util-linux/util-linux-2.33.1
+
+          chmod +x tools/git-version-gen
           find . -type f -exec touch {} +
 
           aclocal-1.15 --version
