@@ -60,6 +60,10 @@ jobs:
           # 防止 Make 再次重建 autotools 文件
           find . -type f -exec touch {} +
           touch ../config_xz_done
+      - name: Fix util-linux autotools timestamps
+        run: |
+          cd /opt/rt-n56u/trunk/user/util-linux/util-linux-2.33.1
+          find . -type f -exec touch {} +    
       - name: Build RM2100 (5.10.276) firmware
         run: |
           cd /opt/rt-n56u/trunk
