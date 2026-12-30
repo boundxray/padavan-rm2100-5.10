@@ -64,6 +64,26 @@ jobs:
         run: |
           cd /opt/rt-n56u/trunk/user/util-linux/util-linux-2.33.1
           find . -type f -exec touch {} +    
+      - name: Fix util-linux autotools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y automake autoconf libtool
+
+          ACLOCAL_BIN="$(command -v aclocal)"
+          AUTOMAKE_BIN="$(command -v automake)"
+          AUTOCONF_BIN="$(command -v autoconf)"
+          AUTOHEADER_BIN="$(command -v autoheader)"
+
+          sudo ln -sfn "$ACLOCAL_BIN" /usr/local/bin/aclocal-1.15
+          sudo ln -sfn "$AUTOMAKE_BIN" /usr/local/bin/automake-1.15
+          sudo ln -sfn "$AUTOCONF_BIN" /usr/local/bin/autoconf-2.69
+          sudo ln -sfn "$AUTOHEADER_BIN" /usr/local/bin/autoheader-2.69
+
+          cd /opt/rt-n56u/trunk/user/util-linux/util-linux-2.33.1
+          find . -type f -exec touch {} +
+
+          aclocal-1.15 --version
+          automake-1.15 --version
       - name: Build RM2100 (5.10.276) firmware
         run: |
           cd /opt/rt-n56u/trunk
