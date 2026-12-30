@@ -12,6 +12,7 @@ EOF
 logger -t "AdGuardHome" "添加DNS转发到5335端口"
 fi
 }
+
 del_dns() {
 sed -i '/no-resolv/d' /etc/storage/dnsmasq/dnsmasq.conf
 sed -i '/server=127.0.0.1#5335/d' /etc/storage/dnsmasq/dnsmasq.conf
@@ -54,7 +55,6 @@ clear_iptable()
 		ip6tables -t nat -D PREROUTING -p udp -d $IP --dport 53 -j REDIRECT --to-ports $OLD_PORT >/dev/null 2>&1
 		ip6tables -t nat -D PREROUTING -p tcp -d $IP --dport 53 -j REDIRECT --to-ports $OLD_PORT >/dev/null 2>&1
 	done
-	
 }
 
 getconfig(){
@@ -128,28 +128,31 @@ EEE
 fi
 }
 
-
-
 start_adg(){
-    mkdir -p /tmp/AdGuardHome
-	mkdir -p /etc/storage/AdGuardHome
-	if [ ! -f "/tmp/AdGuardHome/AdGuardHome" ]; then
-	cp /usr/bin/AdGuardHome /tmp/AdGuardHome/AdGuardHome
-	fi
-	getconfig
-	change_dns
-	set_iptable
-	logger -t "AdGuardHome" "运行AdGuardHome"
-	eval "/tmp/AdGuardHome/AdGuardHome -c $adg_file -w /tmp/AdGuardHome -v" &
+    ADG_BIN="/usr/bin/AdGuardHome"
+    ADG_WORKDIR="/etc/storage/AdGuardHome"
+    ADG_FILE="/etc/storage/adg.sh"
 
+    mkdir -p "$ADG_WORKDIR"
+
+    if [ ! -x "$ADG_BIN" ]; then
+        logger -t "AdGuardHome" "错误：$ADG_BIN 不存在或没有执行权限"
+        return 1
+    fi
+
+    getconfig
+    change_dns
+    set_iptable
+
+    logger -t "AdGuardHome" "运行AdGuardHome，工作目录：$ADG_WORKDIR"
+    eval "$ADG_BIN -c $ADG_FILE -w $ADG_WORKDIR -v" &
 }
+
 stop_adg(){
-rm -rf /tmp/AdGuardHome
-killall -9 AdGuardHome
-del_dns
-clear_iptable
+    killall -9 AdGuardHome 2>/dev/null
+    del_dns
+    clear_iptable
 }
-
 
 case $1 in
 start)
@@ -158,7 +161,20 @@ start)
 stop)
 	stop_adg
 	;;
+restart)
+	stop_adg
+	sleep 1
+	start_adg
+	;;
+status)
+	if pgrep AdGuardHome >/dev/null 2>&1; then
+		echo "AdGuardHome is running"
+		ps | grep '[A]dGuardHome'
+	else
+		echo "AdGuardHome is not running"
+	fi
+	;;
 *)
-	echo "check"
+	echo "Usage: $0 {start|stop|restart|status}"
 	;;
 esac
